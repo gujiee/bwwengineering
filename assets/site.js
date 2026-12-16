@@ -1,0 +1,12 @@
+document.addEventListener('DOMContentLoaded',()=>{
+ const menu=document.querySelector('.menu-btn'), nav=document.querySelector('.nav');
+ if(menu&&nav){menu.addEventListener('click',()=>{const show=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(show));menu.textContent=show?'Close':'Menu'});document.addEventListener('keydown',e=>{if(e.key==='Escape'){nav.classList.remove('open');menu.setAttribute('aria-expanded','false');menu.textContent='Menu'}})}
+ const filters=document.querySelectorAll('.filter'),cards=document.querySelectorAll('[data-category]');
+ filters.forEach(button=>button.addEventListener('click',()=>{filters.forEach(x=>{x.classList.toggle('active',x===button);x.setAttribute('aria-pressed',String(x===button))});cards.forEach(card=>card.hidden=button.dataset.filter!=='all'&&card.dataset.category!==button.dataset.filter)}));
+ const form=document.querySelector('#inquiry-form'); if(!form)return;
+ const q=new URLSearchParams(location.search); if(q.get('interest')&&[...form.interest.options].some(o=>o.value===q.get('interest')))form.interest.value=q.get('interest');
+ if(q.get('equipment'))form.requirements.value='Equipment / topic: '+q.get('equipment')+'\n';
+ const build=()=>{const data=new FormData(form);return ['BWW Engineering inquiry','',...['name','company','country','email','business','interest','raw','capacity','requirements'].map(k=>({name:'Name',company:'Company',country:'Country',email:'Email',business:'Business type',interest:'Interested in',raw:'Raw material',capacity:'Required capacity',requirements:'Project requirements'}[k]+': '+(data.get(k)||'Not specified')))].join('\n')};
+ form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const text=build();location.href='mailto:bwwengineering@gmail.com?subject='+encodeURIComponent('BWW Engineering | '+form.interest.value)+'&body='+encodeURIComponent(text);document.querySelector('#form-status').textContent='Your email app should open with a draft. Review and send it to complete your inquiry.'});
+ document.querySelector('#copy-inquiry').addEventListener('click',async()=>{if(!form.reportValidity())return;try{await navigator.clipboard.writeText(build());document.querySelector('#form-status').textContent='Inquiry copied. Paste it into an email or WhatsApp message.'}catch{document.querySelector('#form-status').textContent='Clipboard unavailable. Use the email button instead.'}});
+});
